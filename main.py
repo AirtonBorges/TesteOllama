@@ -3,7 +3,7 @@ from llama_cpp import Llama
 def main():
 
     llm = Llama(
-        model_path="C:\\Users\\airto\\.lmstudio\\models\\lmstudio-community\\gemma-3-4b-it-GGUF\\gemma-3-4b-it-Q4_K_M.gguf",
+        model_path="./gemma-3-4b-it-Q4_K_M.gguf",
         # n_gpu_layers=-1, # Uncomment to use GPU acceleration
         # seed=1337, # Uncomment to set a specific seed
         n_ctx=2048,
