@@ -1,0 +1,98 @@
+1. Quais LLMs seriam mais viáveis para o projeto?
+Gemma 3 4b
+Modelo pequeno da Google, com 4 bilhões de parâmetros, foi lançado em março de 2025.
+Rodando localmente, ocupou 3gb de RAM, com respostas satisfatórias ao fazer RAG
+(Retrieval Augmented Generation) a partir de um documento em PDF. Os testes foram feitos
+no LM studio.
+Abaixo, um exemplo:
+
+A resposta foi precisa, e conseguiu responder em português como requerido.
+
+Qwen 3.5 4b
+o Qwen 3.5 4b é um modelo da empresa Alibaba Cloud, e compete diretamente com o
+Gemma 3 4b do Google. Foi lançado em março de 2026, logo, tem dados de treinamento
+mais recentes. Rodando localmente no LM Studio, ocupou 2.5 gb de memória RAM. Pouco
+menos que o Google, graças a sua arquitetura “Mixture of Experts”.
+Exemplo de resposta:
+
+Novamente, o modelo deu uma resposta satisfatória, porém inclui um erro de português:
+“extrainfo”.
+
+2. Esse modelo roda localmente na Jetson ou precisa de internet?
+Ambos os modelos rodam localmente, usando menos de 3gb de RAM, assim cabendo nos
+8gb de RAM da nvidia jetson e não necessitam de internet para funcionar.
+3. Como o robô teria uma personalidade própria?
+Opção 1: Usando “Prompts de sistema”, é possível fazer com que um modelo de IA
+responda de maneira estruturada. Passando protocolos de comunicação, personalidade, e
+maneira de responder. Como exemplo, fizemos o modelo Qwen 3.5 4b responder como um
+robô. (prompt meramente ilustrativo, seria feito algo em acordo com toda a equipe antes de
+conformar um prompt de sistema)
+
+Opção 2: Fine Tuning: Usando ferramentas como o Unsloth, é possível modificar os pesos
+internos de uma LLM, assim, fazendo com que o modelo internalize regras, línguas/dialetos
+específicos, e aplicar regras que dificilmente irão ser desviadas. O único contra, é que é
+uma técnica que demanda mais capacidade de processamento, e demora para ser
+finalizada.
+
+4. Como os dados da UNIVALI, de Itajaí e de Santa Catarina seriam
+adicionados?
+Opção 1: RAG. Uma técnica que permite modelos de IA utilizarem documentos e fontes de
+dados externas para ampliar seu contexto antes de responder. Isso é feito transformando as
+bases de dados em um banco de dados vetorial (vector database).
+Isso pode ser feito utilizando o banco de dados Chroma, ou o banco de dados sqlite-vector.
+Estes bancos de dados recebem documentos puros, como pdfs contendo informações
+sobre os cursos da Univali, e transformam eles em fontes de dados vetoriais que os
+modelos conseguem utilizar.
+Um ponto positivo dessa técnica, é a flexibilidade, pois os documentos podem ser trocados
+de maneira rápida, sem termos que fazer um fine tuning demorado. Então, caso os dados
+dos documentos precisem mudar, estes poderiam ser apenas trocados rapidamente.
+Opção 2: Fine tuning. Uma técnica que modifica os pesos internos do modelo fazendo que
+seu contexto interno seja ampliado de maneira permanente. Essa técnica pode ser colocada
+em prática utilizando ferramentas como o Unsloth. O modelo teria conhecimento de
+primeira mão sobre a universidade e seus cursos. Porém, perderíamos a flexibilidade de
+poder trocar os documentos de maneira fácil.
+5. Qual sistema será usado para interpretar a fala do usuário?
+Opção 1: Vosk: Tem uma velocidade e precisão boa, e é leve.
+Opção 2: faster-whisper: É uma implementação do modelo Whisper da Open AI, só que é
+4 vezes mais rápido, e utiliza menos memória
+6. Qual sistema será usado para gerar a fala do robô?
+Opção 1: Piper: É uma rede neural que consegue receber texto com fonetização, com
+suporte a treinamento para criar um tom de voz específico.
+Opção 2: eSpeak-NG: TTS clássico, baseado em formantes(não neural). Seu som é mais
+robótico, ideal para uma identidade com esse propósito. Ademais, é um modelo leve e
+torna-se uma boa opção para fallback se o piper estiver pesado demais, além de não
+depender de um treinamento pesado e nem de internet.
+7. O processamento de voz será local ou dependerá da internet?
+Necessários testes mais profundos, mas possivelmente, poderá ser feito localmente usando
+o piper. A latência é o maior problema a ser levado em consideração.
+
+8. Como será o fluxo: microfone → texto → LLM → resposta → voz?
+1. Comando via microfone: Botão/Comando voz que iniciará a pipeline.
+2. Capturar faixa de áudio: Utilizando VAD (Voice Activity Detection), serão separadas as
+faixas de áudio da voz do usuário, detectando silêncio para finalizar uma frase.
+Opcionalmente, podemos fazer com que a detecção finalize ao pressionar um botão.
+3. Processamento de voz: faster whisper ou Vosk serão utilizados para capturar a faixa de
+áudio contendo a voz do usuário, e transformá-la em texto.
+4. Processamento via llm: O texto gerado na etapa 3, será repassado para a LLM, que
+utilizando RAG, ou seu contexto interno gerado via fine tuning, gerará uma resposta
+adequada.
+5. Resposta em TTS: Piper/ eSpeak-NG será responsável por criar uma faixa de áudio que
+possua a entonação definida no modelo.
+6. Saída de áudio: Utilizando o usb da Jetson, será tocada a faixa de áudio gerada.
+9. Quais riscos existem: ruído, lentidão, alto consumo, falta de memória
+ou respostas incorretas?
+1. Lentidão nas respostas
+2. Possível falta de memória da Jetson, ao rodar todos os modelos juntos (stt, tts, llm)
+3. Palavras erradas sendo geradas (como no exemplo do extrainfo)
+4. Múltiplas pessoas conversando podem gerar textos confusos
+
+Conclusão
+Como discutido na questão 8, a arquitetura final poderia rodar de maneira completamente
+local. Com o maior risco sendo uma latência exacerbada. Porém se fazem necessários para
+verificar se as respostas serão muito demoradas. Em testes locais utilizando o LM Studio,
+com um prompt de sistema simples e RAG, rodando em memória RAM, foi identificado que
+a resposta final demorou 26.19s.Uma observação, é que a resposta foi longa, respostas
+mais curtas e objetivas levariam menos tempo.
+
+Os próximos passos serão definidos por testes de todos os modelos definidos neste
+documento.
